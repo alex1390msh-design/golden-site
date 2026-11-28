@@ -39,7 +39,7 @@ Deno.serve(async (req: Request) => {
   // RLS restricts both orders and nested order_items to this authenticated customer.
   const { data: orders, error } = await client
     .from("orders")
-    .select("id, order_number, status, total_toman, created_at, order_items(id, product_name, quantity, unit_price_toman, line_total_toman)")
+    .select("id, order_number, status, total_toman, created_at, order_items(id, product_name, quantity, unit_price_toman, line_total_toman), order_status_events(id, old_status, new_status, note, created_at)")
     .eq("user_id", auth.user.id)
     .order("created_at", { ascending: false })
     .limit(50);
