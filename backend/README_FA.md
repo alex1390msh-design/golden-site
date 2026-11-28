@@ -47,8 +47,10 @@
 | `admin-list-products` | GET | دریافت حداکثر ۲۰۰ محصول برای مدیر |
 | `admin-list-tickets` | GET | دریافت حداکثر ۱۰۰ تیکت برای مدیر |
 | `admin-list-orders` | GET | دریافت حداکثر ۱۰۰ سفارش برای مدیر |
+| `admin-update-order-status` | POST | لغو سفارش در انتظار پرداخت یا تکمیل سفارش پرداخت‌شده؛ ثبت تاریخچه |
+| `admin-adjust-stock` | POST | تغییر امن موجودی همراه با ثبت سابقه انبار |
 
-برای انتشار، مسئول پروژه پس از نصب Supabase CLI، ورود به پروژه درست و تنظیم Secrets، می‌تواند از اسکریپت زیر در ریشه مخزن استفاده کند:\n\n```bash\nsupabase login\nsupabase link --project-ref YOUR_PROJECT_REF\nbash backend/deploy-functions.sh\n```\n\nاسکریپت فقط ۹ تابع Edge را منتشر می‌کند؛ پروژه را نمی‌سازد، SQL را اجرا نمی‌کند و Secrets را تنظیم نمی‌کند. اگر ترجیح می‌دهید دستی منتشر کنید، دستورات زیر را اجرا کنید:
+برای انتشار، مسئول پروژه پس از نصب Supabase CLI، ورود به پروژه درست و تنظیم Secrets، می‌تواند از اسکریپت زیر در ریشه مخزن استفاده کند:\n\n```bash\nsupabase login\nsupabase link --project-ref YOUR_PROJECT_REF\nbash backend/deploy-functions.sh\n```\n\nاسکریپت همه توابع Edge تعریف‌شده در فهرست خودش را منتشر می‌کند؛ پروژه را نمی‌سازد، SQL را اجرا نمی‌کند و Secrets را تنظیم نمی‌کند. اگر ترجیح می‌دهید دستی منتشر کنید، دستورات زیر را اجرا کنید:
 
 ```bash
 supabase functions deploy create-order
@@ -116,3 +118,8 @@ supabase functions deploy admin-list-orders
 این مهاجرت جدول خصوصی `stock_movements` را ایجاد می‌کند. سپس با اجرای `backend/deploy-functions.sh` تابع `admin-adjust-stock` نیز منتشر می‌شود. این تابع فقط برای کاربری که UUID او در `admin_users` ثبت شده باشد قابل استفاده است؛ تغییر موجودی با مقدار قبل/بعد و دلیل ثبت می‌شود. کلید Service Role فقط باید در تنظیمات امن سمت سرور باشد و هرگز در کد سایت قرار نگیرد.
 
 توجه: اجرای مهاجرت و انتشار تابع روی پروژه Supabase باید توسط مالک بزرگسال پروژه انجام شود. تا پیش از آن، این قابلیت در سایت زنده فعال نیست.
+
+
+## مدیریت وضعیت سفارش و تاریخچه مشتری
+
+پس از اجرای فایل مهاجرت `backend/supabase/migrations/20261128_order_status_history.sql`، جدول خصوصی `order_status_events` ساخته می‌شود. مشتری فقط تاریخچه سفارش‌های متعلق به حساب خودش را از مسیر `list-my-orders` می‌بیند. مدیر مجاز می‌تواند با تابع `admin-update-order-status` سفارش pending را لغو کند یا سفارش paid را تکمیل کند. این تابع عمداً اجازه تبدیل pending به paid نمی‌دهد؛ وضعیت paid فقط باید پس از تأیید امضاشده و معتبر درگاه پرداخت ثبت شود. تا زمان پیاده‌سازی درگاه، پرداخت واقعی و تحویل خودکار فعال نیست.
