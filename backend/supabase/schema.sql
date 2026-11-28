@@ -9,6 +9,7 @@ create table if not exists public.products (
   slug text not null unique,
   name text not null,
   price_toman bigint not null check (price_toman >= 0),
+  stock_quantity integer not null default 0 check (stock_quantity >= 0),
   is_active boolean not null default true,
   delivery_note text,
   created_at timestamptz not null default now()
