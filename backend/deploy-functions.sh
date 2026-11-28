@@ -19,6 +19,7 @@ FUNCTIONS=(
   admin-list-tickets
   admin-list-orders
   admin-adjust-stock
+  admin-update-order-status
 )
 
 for fn in "${FUNCTIONS[@]}"; do
