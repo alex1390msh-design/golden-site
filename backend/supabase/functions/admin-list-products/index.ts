@@ -26,7 +26,7 @@ Deno.serve(async (req: Request) => {
   const { data: membership, error: membershipError } = await admin.from("admin_users").select("user_id").eq("user_id", auth.user.id).maybeSingle();
   if (membershipError) return json({ error: "بررسی دسترسی انجام نشد." }, 500);
   if (!membership) return json({ error: "دسترسی مدیر ندارید." }, 403);
-  const { data, error } = await admin.from("products").select("id, slug, name, price_toman, is_active, delivery_note, created_at").order("created_at", { ascending: false }).limit(200);
+  const { data, error } = await admin.from("products").select("id, slug, name, price_toman, stock_quantity, is_active, delivery_note, created_at").order("created_at", { ascending: false }).limit(200);
   if (error) return json({ error: "دریافت محصولات انجام نشد." }, 500);
   return json({ products: data ?? [] });
 });
