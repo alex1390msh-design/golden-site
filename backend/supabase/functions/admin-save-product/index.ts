@@ -42,7 +42,7 @@ Deno.serve(async (req: Request) => {
   if (membershipError) return json({ error: "بررسی دسترسی انجام نشد." }, 500);
   if (!membership) return json({ error: "دسترسی مدیر ندارید." }, 403);
 
-  let body: { id?: unknown; slug?: unknown; name?: unknown; price_toman?: unknown; is_active?: unknown; delivery_note?: unknown };
+  let body: { id?: unknown; slug?: unknown; name?: unknown; price_toman?: unknown; stock_quantity?: unknown; is_active?: unknown; delivery_note?: unknown };
   try { body = await req.json(); } catch { return json({ error: "درخواست نامعتبر است." }, 400); }
 
   if (typeof body.slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(body.slug) || body.slug.length > 80) {
@@ -55,6 +55,10 @@ Deno.serve(async (req: Request) => {
   if (!Number.isSafeInteger(price) || price < 0 || price > 100000000000) {
     return json({ error: "قیمت به تومان معتبر نیست." }, 400);
   }
+  const stock = body.stock_quantity === undefined ? 0 : Number(body.stock_quantity);
+  if (!Number.isSafeInteger(stock) || stock < 0 || stock > 10000000) {
+    return json({ error: "موجودی باید عدد صحیح بین صفر تا ده میلیون باشد." }, 400);
+  }
   if (body.is_active !== undefined && typeof body.is_active !== "boolean") {
     return json({ error: "وضعیت فعال/غیرفعال معتبر نیست." }, 400);
   }
@@ -66,6 +70,7 @@ Deno.serve(async (req: Request) => {
     slug: body.slug,
     name: body.name.trim(),
     price_toman: price,
+    stock_quantity: stock,
     is_active: body.is_active ?? true,
     delivery_note: typeof body.delivery_note === "string" ? body.delivery_note.trim() : null,
   };
@@ -73,7 +78,7 @@ Deno.serve(async (req: Request) => {
   let query;
   if (typeof body.id === "string" && /^[0-9a-f-]{36}$/i.test(body.id)) {
     query = await admin.from("products").update(record).eq("id", body.id)
-      .select("id, slug, name, price_toman, is_active, delivery_note").maybeSingle();
+      .select("id, slug, name, price_toman, stock_quantity, is_active, delivery_note").maybeSingle();
   } else if (body.id !== undefined) {
     return json({ error: "شناسه محصول معتبر نیست." }, 400);
   } else {
